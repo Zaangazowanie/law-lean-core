@@ -49,36 +49,31 @@ namespace Threshold
 /-- `needed` meets the threshold, in a house of any size (not just up to a bound). -/
 theorem needed_met (t : Threshold) (n : Nat) (h : 0 < t.den) : t.met n (t.needed n) = true := by
   unfold met needed
-  cases t.strict
-  · simp only [Bool.false_eq_true, ↓reduceIte]
-    apply Nat.ble_eq_true_of_le
-    have := Nat.div_add_mod (t.num * n + t.den - 1) t.den
-    have := Nat.mod_lt (t.num * n + t.den - 1) h
-    rw [Nat.mul_comm (_ / _)] at *
-    have := Nat.lt_mul_div_succ (t.num * n + t.den - 1) h
+  cases hs : t.strict <;> simp only [Bool.false_eq_true, ↓reduceIte]
+  · apply Nat.ble_eq_true_of_le
+    have h1 := Nat.div_add_mod (t.num * n + t.den - 1) t.den
+    have h2 := Nat.mod_lt (t.num * n + t.den - 1) h
+    rw [Nat.mul_comm (_ / t.den)]
     omega
-  · simp only [↓reduceIte]
-    apply Nat.blt_eq.mpr
+  · apply Nat.blt_eq.mpr
     have := Nat.lt_mul_div_succ (t.num * n) h
-    rw [Nat.mul_comm]; exact this
+    rw [Nat.mul_comm (_ + 1)]; exact this
 
 /-- Nothing smaller than `needed` meets the threshold, in a house of any size. -/
 theorem needed_least (t : Threshold) (n v : Nat) (h : 0 < t.den) (hv : v < t.needed n) :
     t.met n v = false := by
   unfold met needed at *
-  cases t.strict
-  · simp only [Bool.false_eq_true, ↓reduceIte] at *
-    apply Bool.eq_false_iff.mpr; intro hm
+  cases hs : t.strict <;> simp only [hs, Bool.false_eq_true, ↓reduceIte] at hv ⊢
+  · apply Bool.eq_false_iff.mpr; intro hm
     have hle := Nat.le_of_ble_eq_true hm
     have : (t.num * n + t.den - 1) / t.den < v + 1 := by
       apply (Nat.div_lt_iff_lt_mul h).mpr
       rw [Nat.add_mul, Nat.one_mul]; omega
     omega
-  · simp only [↓reduceIte] at *
-    apply Bool.eq_false_iff.mpr; intro hm
+  · apply Bool.eq_false_iff.mpr; intro hm
     have hlt := Nat.blt_eq.mp hm
-    have : v ≤ t.num * n / t.den := by omega
-    have := (Nat.le_div_iff_mul_le h).mp this
+    have h3 : v ≤ t.num * n / t.den := by omega
+    have := (Nat.le_div_iff_mul_le h).mp h3
     omega
 
 end Threshold

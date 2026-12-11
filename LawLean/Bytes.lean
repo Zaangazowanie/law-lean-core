@@ -76,9 +76,9 @@ theorem splice_digits {t w : Text} {i n : Nat} (h : i + n ≤ t.len) (hw : w.cod
   have hlen : t.len - n + w.len = i + (w.len + k) := by omega
   have hcode : t.code % 256 ^ i + w.code * 256 ^ i + t.code / 256 ^ (i + n) * 256 ^ (i + w.len)
       = t.code % 256 ^ i + 256 ^ i * (w.code + 256 ^ w.len * (t.code / 256 ^ (i + n))) := by
-    rw [Nat.pow_add, Nat.mul_add, Nat.add_assoc, Nat.mul_comm w.code]
-    congr 2
-    rw [Nat.mul_comm (t.code / 256 ^ (i + n)), Nat.mul_assoc]
+    generalize t.code / 256 ^ (i + n) = R
+    rw [Nat.pow_add 256 i w.len, Nat.mul_add, ← Nat.add_assoc, Nat.mul_comm w.code, Nat.mul_comm R,
+      Nat.mul_assoc]
   have e1 : dec i (t.code % 256 ^ i + 256 ^ i * (w.code + 256 ^ w.len * (t.code / 256 ^ (i + n))))
       = dec i t.code := by rw [dec_add_mul, dec_mod]
   have e2 : (t.code % 256 ^ i + 256 ^ i * (w.code + 256 ^ w.len * (t.code / 256 ^ (i + n)))) / 256 ^ i
