@@ -91,13 +91,13 @@ def Key.toString (k : Key) : String :=
 
 open Lean Elab Term Meta in
 /-- `law!"words"` is the `Text` of those words, computed while the file is read. -/
-elab "law!" s:str : term => do
+elab:max "law!" s:str : term => do
   let (n, c) := Text.encode s.getString
   return mkApp2 (mkConst ``Text.mk) (mkRawNatLit n) (mkRawNatLit c)
 
 open Lean Elab Term Meta in
 /-- `key!"s36"` is the number for that name, computed while the file is read. -/
-elab "key!" s:str : term => do
+elab:max "key!" s:str : term => do
   return mkRawNatLit (Text.encode s.getString).2
 
 end LawLean
