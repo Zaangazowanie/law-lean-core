@@ -42,3 +42,52 @@ def neededIsLeast (t : Threshold) (size : Nat) : Bool :=
 
 end Threshold
 end LawLean
+
+namespace LawLean
+namespace Threshold
+
+/-- `needed` meets the threshold, in a house of any size (not just up to a bound). -/
+theorem needed_met (t : Threshold) (n : Nat) (h : 0 < t.den) : t.met n (t.needed n) = true := by
+  unfold met needed
+  cases hs : t.strict <;> simp only [Bool.false_eq_true, ↓reduceIte]
+  · apply Nat.ble_eq_true_of_le
+    have h1 := Nat.div_add_mod (t.num * n + t.den - 1) t.den
+    have h2 := Nat.mod_lt (t.num * n + t.den - 1) h
+    rw [Nat.mul_comm (_ / t.den)]
+    omega
+  · apply Nat.blt_eq.mpr
+    have := Nat.lt_mul_div_succ (t.num * n) h
+    rw [Nat.mul_comm (_ + 1)]; exact this
+
+/-- Nothing smaller than `needed` meets the threshold, in a house of any size. -/
+theorem needed_least (t : Threshold) (n v : Nat) (h : 0 < t.den) (hv : v < t.needed n) :
+    t.met n v = false := by
+  unfold met needed at *
+  cases hs : t.strict <;> simp only [hs, Bool.false_eq_true, ↓reduceIte] at hv ⊢
+  · apply Bool.eq_false_iff.mpr; intro hm
+    have hle := Nat.le_of_ble_eq_true hm
+    have : (t.num * n + t.den - 1) / t.den < v + 1 := by
+      apply (Nat.div_lt_iff_lt_mul h).mpr
+      rw [Nat.add_mul, Nat.one_mul]; omega
+    omega
+  · apply Bool.eq_false_iff.mpr; intro hm
+    have hlt := Nat.blt_eq.mp hm
+    have h3 : v ≤ t.num * n / t.den := by omega
+    have := (Nat.le_div_iff_mul_le h).mp h3
+    omega
+
+end Threshold
+
+/-- What it takes to change a provision: a threshold in the house, a minimum gap between votes, and
+whether the electors must approve it in a referendum (Botswana s 89(3)–(4); South Africa s 74 has none). -/
+structure Requirement where
+  threshold : Threshold
+  monthsBetweenVotes : Nat := 0
+  referendum : Bool := false
+  deriving Repr, DecidableEq
+
+/-- `a` asks at least as much as `b` on every count. -/
+def Requirement.atLeast (a b : Requirement) : Bool :=
+  a.threshold.atLeast b.threshold && Nat.ble b.monthsBetweenVotes a.monthsBetweenVotes && (a.referendum || !b.referendum)
+
+end LawLean
