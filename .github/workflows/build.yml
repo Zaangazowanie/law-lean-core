@@ -10,3 +10,5 @@ jobs:
           auto-config: false
           build: true
           use-mathlib-cache: false
+      - name: Audit (no sorry, no native_decide, standard axioms only)
+        run: bash tools/audit.sh
